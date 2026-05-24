@@ -7,6 +7,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 <!--- END HEADER -->
 
+## [0.0.3](https://github.com/kachnitel/FrdEntityComponentsBundle/compare/0.0.2...0.0.3) (2026-05-24)
+
+### Features
+
+* Add "formMode" to fields to keep them editable after save ([bae933](https://github.com/kachnitel/FrdEntityComponentsBundle/commit/bae933bcdf9a2120d07e9df970409f897502913b))
+* Implement JoinTableNormalizer for ManyToMany associations ([b40f2b](https://github.com/kachnitel/FrdEntityComponentsBundle/commit/b40f2bc236a5b6e55e3a71fad1c20152b7bfb412))
+
+
+---
+
 ## [0.0.2](https://github.com/kachnitel/FrdEntityComponentsBundle/compare/0.0.1...0.0.2) (2026-03-27)
 
 ### Features
