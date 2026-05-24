@@ -5,6 +5,7 @@
  #   this.dateValue       - ?string
  #   this.formFieldConfig - array  ({type, required})
  #   this.label           - string
+ #   this.formMode        - bool   (true when rendered inside AutoEntityForm)
  #   errorMessage         - string  (LiveProp — non-empty when last save failed validation)
  #   saveSuccess          - bool    (LiveProp — true after a successful flush)
  #}
@@ -22,10 +23,16 @@
         {% if errorMessage %}
             <div class="invalid-feedback d-block">{{ errorMessage }}</div>
         {% endif %}
-        <button type="button" data-action="live#action" data-live-action-param="save"
-            class="btn btn-sm btn-success">Save</button>
-        <button type="button" data-action="live#action" data-live-action-param="cancelEdit"
-            class="btn btn-sm btn-secondary">Cancel</button>
+        {% if formMode %}
+            {% if saveSuccess %}
+                <span class="inline-edit-saved text-success small" aria-label="Saved">✓</span>
+            {% endif %}
+        {% else %}
+            <button type="button" data-action="live#action" data-live-action-param="save"
+                class="btn btn-sm btn-success">Save</button>
+            <button type="button" data-action="live#action" data-live-action-param="cancelEdit"
+                class="btn btn-sm btn-secondary">Cancel</button>
+        {% endif %}
     {% else %}
         <span class="field-editable-cell">
             {% include '@KachnitelEntityComponents/components/field/_display.html.twig' %}

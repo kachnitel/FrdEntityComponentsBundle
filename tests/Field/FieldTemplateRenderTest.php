@@ -70,6 +70,7 @@ class FieldTemplateRenderTest extends FieldTestCase
                 'editMode'     => $component->editMode,
                 'errorMessage' => $component->errorMessage,
                 'saveSuccess'  => $component->saveSuccess,
+                'formMode'     => $component->formMode,
                 // Value exposed via #[ExposeInTemplate('value')], consumed by _display.html.twig
                 'value'        => $component->readValue(),
                 // Empty attributes bag required by {{ attributes }} in the template

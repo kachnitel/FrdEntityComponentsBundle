@@ -5,6 +5,7 @@
  #   this.selectedItems - array ({id, label})
  #   this.searchResults - array ({id, label})
  #   this.label         - string
+ #   this.formMode      - bool   (true when rendered inside AutoEntityForm)
  #   selectedIds        - array<int> (LiveProp)
  #   searchQuery        - string    (LiveProp)
  #   errorMessage       - string    (LiveProp — non-empty when last save failed validation)
@@ -65,12 +66,18 @@
             <p class="text-muted mb-0 mt-1">No results.</p>
         {% endif %}
 
-        <div class="d-flex gap-1 mt-2">
-            <button type="button" class="btn btn-sm btn-success"
-                data-action="live#action" data-live-action-param="save">Save</button>
-            <button type="button" class="btn btn-sm btn-secondary"
-                data-action="live#action" data-live-action-param="cancelEdit">Cancel</button>
-        </div>
+        {% if formMode %}
+            {% if saveSuccess %}
+                <span class="inline-edit-saved text-success small mt-2 d-block" aria-label="Saved">✓</span>
+            {% endif %}
+        {% else %}
+            <div class="d-flex gap-1 mt-2">
+                <button type="button" class="btn btn-sm btn-success"
+                    data-action="live#action" data-live-action-param="save">Save</button>
+                <button type="button" class="btn btn-sm btn-secondary"
+                    data-action="live#action" data-live-action-param="cancelEdit">Cancel</button>
+            </div>
+        {% endif %}
     {% else %}
         <span class="field-editable-cell">
             {% include '@KachnitelEntityComponents/components/field/_display.html.twig' %}

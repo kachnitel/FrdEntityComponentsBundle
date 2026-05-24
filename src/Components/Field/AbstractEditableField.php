@@ -8,8 +8,10 @@ use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\PropertyAccess\PropertyAccessorInterface;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
 use Symfony\UX\LiveComponent\Attribute\LiveAction;
+use Symfony\UX\LiveComponent\Attribute\LiveListener;
 use Symfony\UX\LiveComponent\Attribute\LiveProp;
 use Symfony\UX\LiveComponent\Attribute\PostHydrate;
+use Symfony\UX\LiveComponent\ComponentToolsTrait;
 use Symfony\UX\LiveComponent\DefaultActionTrait;
 use Symfony\UX\TwigComponent\Attribute\ExposeInTemplate;
 
@@ -19,8 +21,8 @@ use Symfony\UX\TwigComponent\Attribute\ExposeInTemplate;
  * ## Why entityClass + entityId instead of an entity LiveProp
  *
  * LiveComponent serializes all LiveProps to JSON for the data-live-props-value HTML attribute.
- * Entity objects cannot survive this round-trip (proxies, circular references). Storing the FQCN
- * and integer PK as scalar LiveProps avoids this; the entity is re-fetched on each request.
+ * Entity objects cannot survive this round-trip without hardcoded entity class. Storing the FQCN
+ * and integer PK as scalar LiveProps avoids this.
  *
  * ## LiveProp constraints
  *
@@ -43,8 +45,8 @@ use Symfony\UX\TwigComponent\Attribute\ExposeInTemplate;
  *                           If violations exist, $errorMessage is set and the entity is refreshed.
  *                           Returns early — no flush.
  *   4. flush()            — persist to DB only when validation passes
- *   5. editMode = false   — exit edit mode
- *   6. saveSuccess = true — signal a successful save for template display
+ *   5. saveSuccess = true — signal a successful save for template display
+ *   6. editMode = false   — exit edit mode (inline only; formMode keeps editMode = true)
  *
  * Subclasses MUST override persistEdit() instead of save() to write their value.
  *
@@ -63,13 +65,34 @@ use Symfony\UX\TwigComponent\Attribute\ExposeInTemplate;
  * ```
  *
  * Always call parent FIRST so that EntityManager::refresh() runs before you read the persisted value.
+ *
+ * ## formMode
+ *
+ * When `formMode = true`, the field is rendered inside an AutoEntityForm rather than the
+ * inline-edit list view. In this mode:
+ *
+ *   - `editMode` is forced to `true` on mount (no edit trigger button rendered)
+ *   - The per-field Save / Cancel buttons are hidden (controlled by template)
+ *   - Saving is triggered externally via the `form:save` LiveComponent event
+ *   - After a successful flush, `field:saved` is emitted up for the parent to track
+ *   - `editMode` remains `true` after save (user stays in the form)
+ *   - `saveSuccess` is set to `true` so the inline ✓ indicator appears
  */
 abstract class AbstractEditableField
 {
     use DefaultActionTrait;
+    use ComponentToolsTrait;
 
     #[LiveProp(writable: true)]
     public bool $editMode = false;
+
+    /**
+     * When true, the field is rendered inside a form (AutoEntityForm) rather than
+     * the inline-edit list view. Disables the edit trigger and per-field save/cancel
+     * buttons; saving is coordinated by the parent form component via `form:save` event.
+     */
+    #[LiveProp]
+    public bool $formMode = false;
 
     /** Fully-qualified entity class name. Non-nullable. */
     #[LiveProp]
@@ -92,7 +115,10 @@ abstract class AbstractEditableField
 
     /**
      * Set to true after a successful flush, reset on the next activateEditing().
-     * Templates use this to show a brief "✓ Saved" indicator in display mode.
+     * Templates use this to show a brief "✓ Saved" indicator.
+     *
+     * In formMode: indicator appears inline in the edit block.
+     * In inline mode: indicator appears in the display block after exiting edit mode.
      */
     #[LiveProp]
     public bool $saveSuccess = false;
@@ -138,6 +164,11 @@ abstract class AbstractEditableField
         $this->entityId       = $id;
         $this->property       = $property;
         $this->resolvedEntity = $entity;
+
+        // formMode: start immediately in edit mode — no trigger button needed.
+        if ($this->formMode) {
+            $this->editMode = true;
+        }
     }
 
     /**
@@ -223,6 +254,7 @@ abstract class AbstractEditableField
 
     /**
      * Exit edit mode and discard unsaved input by refreshing the entity from the database.
+     * Not used in formMode (no cancel button is rendered).
      *
      * ## Subclass contract
      *
@@ -261,6 +293,13 @@ abstract class AbstractEditableField
      * This is the #[LiveAction] entry point. It calls persistEdit() — which subclasses
      * override — only after verifying canEdit(). This ensures the permission check always
      * runs before any entity mutation, regardless of the subclass implementation.
+     *
+     * ## formMode differences
+     *
+     * - editMode remains true after a successful save (field stays editable in the form)
+     * - field:saved is emitted up so the parent AutoEntityForm can track overall progress
+     * - field:save:error is emitted up on validation failure so the parent can surface a
+     *   global error indicator
      */
     #[LiveAction]
     public function save(): void
@@ -277,12 +316,34 @@ abstract class AbstractEditableField
             $this->errorMessage = (string) $errors->get(0)->getMessage();
             $this->entityManager->refresh($this->getEntity());
 
+            if ($this->formMode) {
+                $this->emitUp('field:save:error', ['property' => $this->property]);
+            }
+
             return;
         }
 
         $this->entityManager->flush();
-        $this->editMode    = false;
         $this->saveSuccess = true;
+
+        if ($this->formMode) {
+            // Stay in edit mode — the parent form controls navigation.
+            $this->emitUp('field:saved', ['property' => $this->property]);
+        } else {
+            $this->editMode = false;
+        }
+    }
+
+    /**
+     * Triggered by the parent AutoEntityForm's "Save" button via emitDown('form:save').
+     * Only acts when formMode is true; inline-edit fields on the same page are unaffected.
+     */
+    #[LiveListener('form:save')]
+    public function onFormSave(): void
+    {
+        if ($this->formMode && $this->canEdit()) {
+            $this->save();
+        }
     }
 
     // ── Utilities ──────────────────────────────────────────────────────────────

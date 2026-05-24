@@ -1,12 +1,12 @@
 {
-    "generated_at": "2026-04-08 15:25:37",
+    "generated_at": "2026-05-24 03:25:52",
     "tests": {
         "count": 386,
         "assertions": 674,
         "status": "failing(risky)"
     },
     "coverage": {
-        "lines": 18.9,
+        "lines": 18.74,
         "percentage": 19,
         "html_report": ".coverage\/index.html"
     },
