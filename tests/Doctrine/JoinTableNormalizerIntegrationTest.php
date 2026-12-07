@@ -6,10 +6,14 @@ namespace Kachnitel\EntityComponentsBundle\Tests\Doctrine;
 
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Mapping\ManyToManyOwningSideMapping;
+use Kachnitel\EntityComponentsBundle\DependencyInjection\Compiler\AttachmentManagerPass;
+use Kachnitel\EntityComponentsBundle\DependencyInjection\Compiler\JoinTableNormalizerPass;
 use Kachnitel\EntityComponentsBundle\Doctrine\JoinTableNormalizerSubscriber;
+use Kachnitel\EntityComponentsBundle\KachnitelEntityComponentsBundle;
 use Kachnitel\EntityComponentsBundle\Tests\Doctrine\Fixtures\NormalizerArticle;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\UsesMethod;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 
 /**
@@ -28,6 +32,13 @@ use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
  * If this test passes, `doctrine:migrations:diff` will produce correct table names.
  */
 #[CoversClass(JoinTableNormalizerSubscriber::class)]
+#[UsesMethod(KachnitelEntityComponentsBundle::class, 'build')]
+#[UsesMethod(KachnitelEntityComponentsBundle::class, 'getPath')]
+#[UsesMethod(KachnitelEntityComponentsBundle::class, 'loadExtension')]
+#[UsesMethod(KachnitelEntityComponentsBundle::class, 'prependExtension')]
+#[UsesMethod(AttachmentManagerPass::class, 'process')]
+#[UsesMethod(JoinTableNormalizerPass::class, 'process')]
+#[UsesMethod(JoinTableNormalizerPass::class, 'collectResolvedEntities')]
 #[Group('doctrine')]
 class JoinTableNormalizerIntegrationTest extends KernelTestCase
 {

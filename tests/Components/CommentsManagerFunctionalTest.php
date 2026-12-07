@@ -6,11 +6,17 @@ namespace Kachnitel\EntityComponentsBundle\Tests\Components;
 
 use Kachnitel\EntityComponentsBundle\Components\CommentsManager;
 use Kachnitel\EntityComponentsBundle\Components\CommentsManagerOptions;
+use Kachnitel\EntityComponentsBundle\DependencyInjection\Compiler\AttachmentManagerPass;
+use Kachnitel\EntityComponentsBundle\DependencyInjection\Compiler\JoinTableNormalizerPass;
+use Kachnitel\EntityComponentsBundle\Doctrine\JoinTableNormalizerSubscriber;
+use Kachnitel\EntityComponentsBundle\KachnitelEntityComponentsBundle;
 use Kachnitel\EntityComponentsBundle\Tests\Components\Fixtures\ComponentTestComment;
 use Kachnitel\EntityComponentsBundle\Tests\Components\Fixtures\ComponentTestCommentableEntity;
 use Kachnitel\EntityComponentsBundle\Tests\Components\Fixtures\ComponentTestTag;
+use Kachnitel\EntityComponentsBundle\Twig\ColorConverterExtension;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\UsesMethod;
 
 /**
  * Functional tests for CommentsManager using real SQLite ORM.
@@ -20,6 +26,21 @@ use PHPUnit\Framework\Attributes\Group;
  * CSRF validation, and dispatchBrowserEvent() which require a full HTTP context.
  */
 #[CoversClass(CommentsManager::class)]
+#[UsesMethod(CommentsManagerOptions::class, '__construct')]
+#[UsesMethod(KachnitelEntityComponentsBundle::class, 'build')]
+#[UsesMethod(KachnitelEntityComponentsBundle::class, 'getPath')]
+#[UsesMethod(KachnitelEntityComponentsBundle::class, 'loadExtension')]
+#[UsesMethod(KachnitelEntityComponentsBundle::class, 'prependExtension')]
+#[UsesMethod(AttachmentManagerPass::class, 'process')]
+#[UsesMethod(JoinTableNormalizerPass::class, 'process')]
+#[UsesMethod(JoinTableNormalizerPass::class, 'collectResolvedEntities')]
+#[UsesMethod(JoinTableNormalizerSubscriber::class, '__construct')]
+#[UsesMethod(JoinTableNormalizerSubscriber::class, 'loadClassMetadata')]
+#[UsesMethod(JoinTableNormalizerSubscriber::class, 'replace')]
+#[UsesMethod(JoinTableNormalizerSubscriber::class, 'shortName')]
+#[UsesMethod(JoinTableNormalizerSubscriber::class, 'toSnakeCase')]
+#[UsesMethod(ColorConverterExtension::class, '__construct')]
+#[UsesMethod(ColorConverterExtension::class, 'getFilters')]
 #[Group('component')]
 #[Group('component-comments-manager')]
 class CommentsManagerFunctionalTest extends ComponentFunctionalTestCase

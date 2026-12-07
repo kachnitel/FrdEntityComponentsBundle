@@ -6,8 +6,10 @@ namespace Kachnitel\EntityComponentsBundle\Tests\Components;
 
 use Doctrine\ORM\EntityManagerInterface;
 use Kachnitel\EntityComponentsBundle\Components\SelectRelationship;
+use Kachnitel\EntityComponentsBundle\Components\SelectRelationshipOptions;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\UsesMethod;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\PropertyAccess\PropertyAccessorInterface;
@@ -22,6 +24,7 @@ use Symfony\Component\TypeInfo\Type\ObjectType;
  * getTypes() fallback path is already covered in SelectRelationshipTest.
  */
 #[CoversClass(SelectRelationship::class)]
+#[UsesMethod(SelectRelationshipOptions::class, '__construct')]
 #[Group('component')]
 #[Group('component-select-relationship')]
 class SelectRelationshipEnumDisplayTest extends TestCase

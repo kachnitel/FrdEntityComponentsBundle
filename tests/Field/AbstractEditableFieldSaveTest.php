@@ -8,11 +8,14 @@ use Kachnitel\EntityComponentsBundle\Components\Field\DefaultEditabilityResolver
 use Kachnitel\EntityComponentsBundle\Components\Field\FloatField;
 use Kachnitel\EntityComponentsBundle\Components\Field\StringField;
 use Kachnitel\EntityComponentsBundle\DependencyInjection\Compiler\AttachmentManagerPass;
+use Kachnitel\EntityComponentsBundle\DependencyInjection\Compiler\JoinTableNormalizerPass;
+use Kachnitel\EntityComponentsBundle\Doctrine\JoinTableNormalizerSubscriber;
 use Kachnitel\EntityComponentsBundle\KachnitelEntityComponentsBundle;
 use Kachnitel\EntityComponentsBundle\Tests\Field\Fixtures\FieldTestValidatableEntity;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesMethod;
 
 /**
  * Tests for the save() lifecycle in AbstractEditableField:
@@ -30,8 +33,18 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[CoversClass(StringField::class)]
 #[CoversClass(FloatField::class)]
 #[UsesClass(DefaultEditabilityResolver::class)]
-#[UsesClass(KachnitelEntityComponentsBundle::class)]
-#[UsesClass(AttachmentManagerPass::class)]
+#[UsesMethod(KachnitelEntityComponentsBundle::class, 'build')]
+#[UsesMethod(KachnitelEntityComponentsBundle::class, 'getPath')]
+#[UsesMethod(KachnitelEntityComponentsBundle::class, 'loadExtension')]
+#[UsesMethod(KachnitelEntityComponentsBundle::class, 'prependExtension')]
+#[UsesMethod(AttachmentManagerPass::class, 'process')]
+#[UsesMethod(JoinTableNormalizerPass::class, 'process')]
+#[UsesMethod(JoinTableNormalizerPass::class, 'collectResolvedEntities')]
+#[UsesMethod(JoinTableNormalizerSubscriber::class, '__construct')]
+#[UsesMethod(JoinTableNormalizerSubscriber::class, 'loadClassMetadata')]
+#[UsesMethod(JoinTableNormalizerSubscriber::class, 'replace')]
+#[UsesMethod(JoinTableNormalizerSubscriber::class, 'shortName')]
+#[UsesMethod(JoinTableNormalizerSubscriber::class, 'toSnakeCase')]
 #[Group('field')]
 #[Group('field-validation')]
 #[Group('field-save')]

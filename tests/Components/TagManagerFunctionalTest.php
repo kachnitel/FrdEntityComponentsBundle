@@ -5,12 +5,18 @@ declare(strict_types=1);
 namespace Kachnitel\EntityComponentsBundle\Tests\Components;
 
 use Kachnitel\EntityComponentsBundle\Components\TagManager;
+use Kachnitel\EntityComponentsBundle\DependencyInjection\Compiler\AttachmentManagerPass;
+use Kachnitel\EntityComponentsBundle\DependencyInjection\Compiler\JoinTableNormalizerPass;
+use Kachnitel\EntityComponentsBundle\Doctrine\JoinTableNormalizerSubscriber;
 use Kachnitel\EntityComponentsBundle\Interface\TaggableInterface;
+use Kachnitel\EntityComponentsBundle\KachnitelEntityComponentsBundle;
 use Kachnitel\EntityComponentsBundle\Tests\Components\Fixtures\ComponentTestTag;
 use Kachnitel\EntityComponentsBundle\Tests\Components\Fixtures\ComponentTestTaggableEntity;
 use Kachnitel\EntityComponentsBundle\Trait\TaggableTrait;
+use Kachnitel\EntityComponentsBundle\Twig\ColorConverterExtension;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\UsesMethod;
 
 /**
  * Functional tests for TagManager using real SQLite ORM.
@@ -20,6 +26,24 @@ use PHPUnit\Framework\Attributes\Group;
  * dispatchBrowserEvent() which requires a full LiveComponent HTTP context.
  */
 #[CoversClass(TagManager::class)]
+#[UsesMethod(KachnitelEntityComponentsBundle::class, 'build')]
+#[UsesMethod(KachnitelEntityComponentsBundle::class, 'getPath')]
+#[UsesMethod(KachnitelEntityComponentsBundle::class, 'loadExtension')]
+#[UsesMethod(KachnitelEntityComponentsBundle::class, 'prependExtension')]
+#[UsesMethod(AttachmentManagerPass::class, 'process')]
+#[UsesMethod(JoinTableNormalizerPass::class, 'process')]
+#[UsesMethod(JoinTableNormalizerPass::class, 'collectResolvedEntities')]
+#[UsesMethod(JoinTableNormalizerSubscriber::class, '__construct')]
+#[UsesMethod(JoinTableNormalizerSubscriber::class, 'loadClassMetadata')]
+#[UsesMethod(JoinTableNormalizerSubscriber::class, 'replace')]
+#[UsesMethod(JoinTableNormalizerSubscriber::class, 'shortName')]
+#[UsesMethod(JoinTableNormalizerSubscriber::class, 'toSnakeCase')]
+#[UsesMethod(TaggableTrait::class, 'initializeTags')]
+#[UsesMethod(TaggableTrait::class, 'getTags')]
+#[UsesMethod(TaggableTrait::class, 'addTag')]
+#[UsesMethod(TaggableTrait::class, 'removeTag')]
+#[UsesMethod(ColorConverterExtension::class, '__construct')]
+#[UsesMethod(ColorConverterExtension::class, 'getFilters')]
 #[Group('component')]
 #[Group('component-tag-manager')]
 class TagManagerFunctionalTest extends ComponentFunctionalTestCase

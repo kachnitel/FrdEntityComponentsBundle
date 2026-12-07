@@ -1,13 +1,13 @@
 {
-    "generated_at": "2026-12-07 06:48:34",
+    "generated_at": "2026-12-07 06:51:29",
     "tests": {
         "count": 405,
         "assertions": 706,
-        "status": "failing(risky)"
+        "status": "passing"
     },
     "coverage": {
-        "lines": 28.86,
-        "percentage": 29,
+        "lines": 60.28,
+        "percentage": 60,
         "html_report": ".coverage\/index.html"
     },
     "phpstan": {
