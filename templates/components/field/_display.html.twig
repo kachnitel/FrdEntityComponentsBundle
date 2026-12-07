@@ -1,48 +1,8 @@
-{#
- # Default read-only display for inline-edit field components.
- #
- # Override in your app:
- #   templates/bundles/KachnitelEntityComponents/components/field/_display.html.twig
- #
- # Type dispatch order:
- #   1. null
- #   2. iterable (array, Collection)
- #   3. DateTimeInterface (DateTime, DateTimeImmutable) — rendered via |date filter
- #   4. BackedEnum  — has .value, no .id
- #   5. UnitEnum    — has .name, no .value, no .id
- #   6. Doctrine entity / any object with .id
- #         → __toString() → .name → .label → .title → "#ID" fallback
- #   7. bool → "Yes" / "No"
- #   8. scalar (int / float / string)
- #}
-{% if value is null %}
-    <span class="text-muted">—</span>
-{% elseif value is iterable %}
-    {{ value|join(', ') }}
-{% elseif value is datetime %}
-    {# DateTime and DateTimeImmutable have no __toString(); use |date filter #}
-    {{ value|date('Y-m-d H:i') }}
-{% elseif value.value is defined and value.id is not defined %}
-    {# BackedEnum #}
-    {{ value.value }}
-{% elseif value.name is defined and value.value is not defined and value.id is not defined %}
-    {# UnitEnum #}
-    {{ value.name }}
-{% elseif value.id is defined %}
-    {# Doctrine entity or any identified object — never do bare {{ value }} here #}
-    {% if value.__toString is defined %}
-        {{ value }}
-    {% elseif value.name is defined %}
-        {{ value.name }}
-    {% elseif value.label is defined %}
-        {{ value.label }}
-    {% elseif value.title is defined %}
-        {{ value.title }}
-    {% else %}
-        #{{ value.id }}
-    {% endif %}
-{% elseif value is same as(true) or value is same as(false) %}
-    {{ value ? 'Yes' : 'No' }}
+{% if value is iterable %}
+    {%- for item in value -%}
+        {{- include('@KachnitelEntityComponents/components/field/_display_item.html.twig', { value: item }, with_context = false)|trim -}}
+        {%- if not loop.last %}, {% endif -%}
+    {%- endfor -%}
 {% else %}
-    {{ value }}
+    {% include '@KachnitelEntityComponents/components/field/_display_item.html.twig' with { value: value } only %}
 {% endif %}

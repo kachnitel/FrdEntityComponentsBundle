@@ -1,0 +1,28 @@
+{#
+ # Renders one non-iterable value. Used by _display.html.twig directly and per-item for collections.
+ #}
+{% if value is null %}
+    <span class="text-muted">—</span>
+{% elseif value is datetime %}
+    {{ value|date('Y-m-d H:i') }}
+{% elseif value.value is defined and value.id is not defined %}
+    {{ value.value }}
+{% elseif value.name is defined and value.value is not defined and value.id is not defined %}
+    {{ value.name }}
+{% elseif value.id is defined %}
+    {% if value.__toString is defined %}
+        {{ value }}
+    {% elseif value.name is defined %}
+        {{ value.name }}
+    {% elseif value.label is defined %}
+        {{ value.label }}
+    {% elseif value.title is defined %}
+        {{ value.title }}
+    {% else %}
+        #{{ value.id }}
+    {% endif %}
+{% elseif value is same as(true) or value is same as(false) %}
+    {{ value ? 'Yes' : 'No' }}
+{% else %}
+    {{ value }}
+{% endif %}
