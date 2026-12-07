@@ -1,6 +1,6 @@
 {% if value is iterable %}
     {%- for item in value -%}
-        {{- include('@KachnitelEntityComponents/components/field/_display_item.html.twig', { value: item }, with_context = false)|trim -}}
+        {{- include('@KachnitelEntityComponents/components/field/_display_item.html.twig', { value: item }, with_context = false)|trim|raw -}}
         {%- if not loop.last %}, {% endif -%}
     {%- endfor -%}
 {% else %}
