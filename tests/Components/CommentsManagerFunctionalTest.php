@@ -136,7 +136,7 @@ class CommentsManagerFunctionalTest extends ComponentFunctionalTestCase
         $component->mount($entity, ComponentTestComment::class);
 
         $ref = new \ReflectionProperty($component, 'entity');
-        $ref->setAccessible(true);
+        // $ref->setAccessible(true);
         $ref->setValue($component, null);
 
         /** @var ComponentTestCommentableEntity $fetched */

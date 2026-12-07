@@ -134,7 +134,7 @@ class TagManagerFunctionalTest extends ComponentFunctionalTestCase
 
         // Simulate a re-render: clear the cached entity reference
         $ref = new \ReflectionProperty($component, 'entity');
-        $ref->setAccessible(true);
+        // $ref->setAccessible(true);
         $ref->setValue($component, null);
 
         /** @var ComponentTestTaggableEntity $fetched */

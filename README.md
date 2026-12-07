@@ -2,7 +2,7 @@
 
 <!-- BADGES -->
 ![Tests](<https://img.shields.io/badge/tests-405%20passed-red>)
-![Coverage](<https://img.shields.io/badge/coverage-19%25-red>)
+![Coverage](<https://img.shields.io/badge/coverage-29%25-red>)
 ![Assertions](<https://img.shields.io/badge/assertions-706-blue>)
 ![PHPStan](<https://img.shields.io/badge/PHPStan-6-brightgreen>)
 ![PHP](<https://img.shields.io/badge/PHP-&gt;=8.2-777BB4?logo=php&logoColor=white>)
