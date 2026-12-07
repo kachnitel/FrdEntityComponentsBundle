@@ -7,7 +7,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 <!--- END HEADER -->
 
-## [0.0.3](https://github.com/kachnitel/FrdEntityComponentsBundle/compare/0.0.2...0.0.3) (2026-05-24)
+## [0.0.4](https://github.com/kachnitel/FrdEntityComponentsBundle/compare/0.0.3...0.0.4) (2026-12-07)
+
+### Bug Fixes
+
+* Prevent an error displaying a collection of non-stringable ([a35576](https://github.com/kachnitel/FrdEntityComponentsBundle/commit/a355769a1bb2228af3a198116d97bdc4b69c65b0))
+
+
+---
+
+## [0.0.3](https://github.com/kachnitel/FrdEntityComponentsBundle/compare/0.0.2...0.0.3) (2026-05-23)
 
 ### Features
 
