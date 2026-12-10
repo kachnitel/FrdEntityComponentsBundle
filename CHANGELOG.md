@@ -1,13 +1,30 @@
-<!--- BEGIN HEADER -->
+<!-- BEGIN HEADER -->
 # Changelog
 
 All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
-<!--- END HEADER -->
+<!-- END HEADER -->
 
-## [0.0.4](https://github.com/kachnitel/FrdEntityComponentsBundle/compare/0.0.3...0.0.4) (2026-12-07)
+## [0.0.5](https://github.com/kachnitel/FrdEntityComponentsBundle/compare/0.0.4...0.0.5) (2026-12-10)
+
+### Bug Fixes
+
+* Escaping characters in _display template ([1e7b53](https://github.com/kachnitel/FrdEntityComponentsBundle/commit/1e7b538c98afddc70e17859c2eca9c2710fb2627))
+
+##### Field
+
+* Load edit state on activateEditing via loadEditState() hook ([81219a](https://github.com/kachnitel/FrdEntityComponentsBundle/commit/81219ad9469cad3b2aded82567425b7f6bbf0242))
+
+##### Tests
+
+* Add missing #[UsesMethod] attributes ([2ef46a](https://github.com/kachnitel/FrdEntityComponentsBundle/commit/2ef46ac29092edbec2519c173945460d29ef9511))
+
+
+---
+
+## [0.0.4](https://github.com/kachnitel/FrdEntityComponentsBundle/compare/0.0.3...0.0.4) (2026-12-06)
 
 ### Bug Fixes
 
@@ -75,6 +92,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Add AttachmentManager Live Component ([c5acb6](https://github.com/kachnitel/FrdEntityComponentsBundle/commit/c5acb6d2f1168dffdb6d180f72b9a9c880fceec6))
 * Add category colors to TagManager badges ([833516](https://github.com/kachnitel/FrdEntityComponentsBundle/commit/833516ca931a51d044e986bed15c2ed12cd326be))
 * Add CommentsManager component ([d269e7](https://github.com/kachnitel/FrdEntityComponentsBundle/commit/d269e7c3ba1f6a495e59bab649917f32c9574a2f))
+* Initial TagManager Live Component ([0ae260](https://github.com/kachnitel/FrdEntityComponentsBundle/commit/0ae260f82d18bfc0de869e8ed4f77444d92a582b))
 * SelectRelationship component ([e97190](https://github.com/kachnitel/FrdEntityComponentsBundle/commit/e971905ea611d66e7ea6780c60c299bcdfdd6945))
 * Support Symfony 8 ([5c3b18](https://github.com/kachnitel/FrdEntityComponentsBundle/commit/5c3b18a4a07ccdcb8cb843fa772255d30f226a55))
 
