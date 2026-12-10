@@ -41,16 +41,6 @@ final class RelationshipField extends AbstractEditableField
     #[LiveProp(writable: true)]
     public ?int $selectedId = null;
 
-    public function mount(object $entity, string $property): void
-    {
-        parent::mount($entity, $property);
-
-        $value           = $this->readValue();
-        $this->selectedId = ($value !== null && method_exists($value, 'getId'))
-            ? $value->getId()
-            : null;
-    }
-
     // ── Display helpers ────────────────────────────────────────────────────────
 
     /**
@@ -97,19 +87,22 @@ final class RelationshipField extends AbstractEditableField
         $this->searchQuery = '';
     }
 
-    #[LiveAction]
-    public function cancelEdit(): void
-    {
-        parent::cancelEdit();
+    // ── Template methods ───────────────────────────────────────────────────────
 
-        $value            = $this->readValue();
+    protected function shouldLoadEditStateOnMount(): bool
+    {
+        return true;
+    }
+
+    protected function loadEditState(): void
+    {
+        $value = $this->readValue();
+
         $this->selectedId = ($value !== null && method_exists($value, 'getId'))
             ? $value->getId()
             : null;
         $this->searchQuery = '';
     }
-
-    // ── Template method ────────────────────────────────────────────────────────
 
     /**
      * @throws \RuntimeException when the property is not a recognised Doctrine association

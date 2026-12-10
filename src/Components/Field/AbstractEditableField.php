@@ -35,6 +35,26 @@ use Symfony\UX\TwigComponent\Attribute\ExposeInTemplate;
  * ({@see DefaultEditabilityResolver}) allows editing any writable property.
  * Replace the service binding to enforce custom policy (e.g. voter checks, attribute flags).
  *
+ * ## Edit state: loadEditState()
+ *
+ * Subclasses hold "edit state" in their own LiveProps ($currentValue, $selectedIds, …).
+ * mount() only runs on the initial render, never on LiveComponent re-renders, so edit state
+ * populated there is NOT available when the user later clicks ✎ (a separate request).
+ * To make that impossible to get wrong, the base class owns *when* edit state is loaded and
+ * subclasses own *how*, by implementing {@see loadEditState()}:
+ *
+ *   - mount()             — if {@see shouldLoadEditStateOnMount()} (default: editMode is true,
+ *                           which includes formMode since mount() switches it on first)
+ *   - activateEditing()   — always, after editMode is switched on
+ *   - cancelEdit()        — always, after the entity has been refreshed from the database
+ *
+ * loadEditState() must copy the persisted value into the edit-state LiveProps and must be
+ * idempotent. Subclasses MUST NOT override activateEditing()/cancelEdit() just to re-read
+ * the value any more.
+ *
+ * It is deliberately NOT called from save(): after a failed validation the user's draft stays
+ * in the input, and after a successful save the draft already equals the persisted value.
+ *
  * ## save() / persistEdit() — template method pattern
  *
  * The base save() method owns the full lifecycle in this order:
@@ -50,22 +70,6 @@ use Symfony\UX\TwigComponent\Attribute\ExposeInTemplate;
  *
  * Subclasses MUST override persistEdit() instead of save() to write their value.
  *
- * ## cancelEdit pattern
- *
- * Subclasses override cancelEdit() and re-read the property value from the entity
- * AFTER calling parent::cancelEdit():
- *
- * ```php
- * public function cancelEdit(): void
- * {
- *     parent::cancelEdit();                     // refreshes entity; clears resolvedEntity cache
- *     $raw = $this->readValue();                // reads from the now-refreshed entity
- *     $this->currentValue = $raw !== null ? (string) $raw : null;
- * }
- * ```
- *
- * Always call parent FIRST so that EntityManager::refresh() runs before you read the persisted value.
- *
  * ## formMode
  *
  * When `formMode = true`, the field is rendered inside an AutoEntityForm rather than the
@@ -77,6 +81,12 @@ use Symfony\UX\TwigComponent\Attribute\ExposeInTemplate;
  *   - After a successful flush, `field:saved` is emitted up for the parent to track
  *   - `editMode` remains `true` after save (user stays in the form)
  *   - `saveSuccess` is set to `true` so the inline ✓ indicator appears
+ *
+ * ## BC note
+ *
+ * loadEditState() is a no-op by default so existing third-party subclasses keep working.
+ * Subclasses that still override cancelEdit() and call parent::cancelEdit() first keep working
+ * too, but they only benefit from the activateEditing() fix once they implement loadEditState().
  */
 abstract class AbstractEditableField
 {
@@ -137,6 +147,8 @@ abstract class AbstractEditableField
      * Populate scalar LiveProps from the entity on the initial (mount) render.
      * Not called on LiveComponent re-renders — those go through hydrateWith instead.
      *
+     * Subclasses normally do not override this; implement loadEditState() instead.
+     *
      * @throws \InvalidArgumentException
      */
     public function mount(object $entity, string $property): void
@@ -166,8 +178,14 @@ abstract class AbstractEditableField
         $this->resolvedEntity = $entity;
 
         // formMode: start immediately in edit mode — no trigger button needed.
+        // Must happen BEFORE the shouldLoadEditStateOnMount() check below so that
+        // form-mode fields get their edit state populated.
         if ($this->formMode) {
             $this->editMode = true;
+        }
+
+        if ($this->shouldLoadEditStateOnMount()) {
+            $this->loadEditState();
         }
     }
 
@@ -240,6 +258,30 @@ abstract class AbstractEditableField
         return $this->editabilityResolver->canEdit($this->getEntity(), $this->property);
     }
 
+    // ── Edit state hooks ───────────────────────────────────────────────────────
+
+    /**
+     * Copy the persisted property value into this field's edit-state LiveProps.
+     *
+     * Called from mount() (see shouldLoadEditStateOnMount()), activateEditing() and
+     * cancelEdit(). Must be idempotent and must read via readValue() so it always reflects
+     * the entity as it is right now. No-op by default for BC.
+     */
+    protected function loadEditState(): void {}
+
+    /**
+     * Whether mount() should call loadEditState().
+     *
+     * Defaults to "only when the component is mounted already in edit mode" (inline fields
+     * mounted with editMode=true, and every formMode field), which keeps display-mode renders
+     * free of work that is not needed. Fields whose edit state is cheap and also used in
+     * display mode override this to return true.
+     */
+    protected function shouldLoadEditStateOnMount(): bool
+    {
+        return $this->editMode;
+    }
+
     // ── LiveActions ────────────────────────────────────────────────────────────
 
     #[LiveAction]
@@ -249,26 +291,14 @@ abstract class AbstractEditableField
             $this->editMode     = true;
             $this->errorMessage = '';
             $this->saveSuccess  = false;
+            $this->loadEditState();
         }
     }
 
     /**
-     * Exit edit mode and discard unsaved input by refreshing the entity from the database.
+     * Exit edit mode and discard unsaved input: the entity is refreshed from the database
+     * and edit state is reloaded from it.
      * Not used in formMode (no cancel button is rendered).
-     *
-     * ## Subclass contract
-     *
-     * Subclasses that hold an additional LiveProp representing the user's in-progress edit
-     * MUST override this method and re-read the property value AFTER calling parent::cancelEdit():
-     *
-     * ```php
-     * public function cancelEdit(): void
-     * {
-     *     parent::cancelEdit();
-     *     $raw = $this->readValue();
-     *     $this->currentValue = $raw !== null ? (string) $raw : null;
-     * }
-     * ```
      */
     #[LiveAction]
     public function cancelEdit(): void
@@ -277,6 +307,7 @@ abstract class AbstractEditableField
         $this->errorMessage = '';
 
         $this->entityManager->refresh($this->getEntity());
+        $this->loadEditState();
     }
 
     /**

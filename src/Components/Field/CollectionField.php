@@ -48,12 +48,6 @@ class CollectionField extends AbstractEditableField
     #[LiveProp(writable: true)]
     public array $selectedIds = [];
 
-    public function mount(object $entity, string $property): void
-    {
-        parent::mount($entity, $property);
-        $this->selectedIds = $this->idsFromCollection($this->readValue());
-    }
-
     // ── Display helpers ────────────────────────────────────────────────────────
 
     /**
@@ -127,15 +121,18 @@ class CollectionField extends AbstractEditableField
         );
     }
 
-    #[LiveAction]
-    public function cancelEdit(): void
+    // ── Template methods ───────────────────────────────────────────────────────
+
+    protected function shouldLoadEditStateOnMount(): bool
     {
-        parent::cancelEdit();
+        return true;
+    }
+
+    protected function loadEditState(): void
+    {
         $this->selectedIds = $this->idsFromCollection($this->readValue());
         $this->searchQuery = '';
     }
-
-    // ── Template method ────────────────────────────────────────────────────────
 
     /**
      * Diff selectedIds against the persisted collection and call the entity's

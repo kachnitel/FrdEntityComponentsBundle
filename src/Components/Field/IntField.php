@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Kachnitel\EntityComponentsBundle\Components\Field;
 
 use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
-use Symfony\UX\LiveComponent\Attribute\LiveAction;
 use Symfony\UX\LiveComponent\Attribute\LiveProp;
 
 /**
@@ -22,13 +21,6 @@ final class IntField extends AbstractEditableField
     #[LiveProp(writable: true, hydrateWith: 'hydrateCurrentValue', dehydrateWith: 'dehydrateCurrentValue')]
     public ?int $currentValue = null;
 
-    public function mount(object $entity, string $property): void
-    {
-        parent::mount($entity, $property);
-        $raw                = $this->readValue();
-        $this->currentValue = $raw !== null ? (int) $raw : null;
-    }
-
     // ── Hydration ──────────────────────────────────────────────────────────────
 
     public function hydrateCurrentValue(mixed $data): ?int
@@ -41,17 +33,18 @@ final class IntField extends AbstractEditableField
         return $value;
     }
 
-    // ── LiveActions ────────────────────────────────────────────────────────────
+    // ── Template methods ───────────────────────────────────────────────────────
 
-    #[LiveAction]
-    public function cancelEdit(): void
+    protected function shouldLoadEditStateOnMount(): bool
     {
-        parent::cancelEdit();
+        return true;
+    }
+
+    protected function loadEditState(): void
+    {
         $raw                = $this->readValue();
         $this->currentValue = $raw !== null ? (int) $raw : null;
     }
-
-    // ── Template method ────────────────────────────────────────────────────────
 
     protected function persistEdit(): void
     {

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Kachnitel\EntityComponentsBundle\Components\Field;
 
 use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
-use Symfony\UX\LiveComponent\Attribute\LiveAction;
 use Symfony\UX\LiveComponent\Attribute\LiveProp;
 use Symfony\UX\TwigComponent\Attribute\ExposeInTemplate;
 
@@ -14,6 +13,9 @@ use Symfony\UX\TwigComponent\Attribute\ExposeInTemplate;
  *
  * Renders enum values as a dropdown select in edit mode.
  * Supports both unit enums and backed enums (string or int).
+ *
+ * $selectedValue is loaded lazily: on mount only when editMode is already true, and
+ * otherwise when the user activates editing (or cancels, which reloads the persisted value).
  *
  * ## Custom labels
  *
@@ -33,25 +35,6 @@ class EnumField extends AbstractEditableField
 
     #[LiveProp(writable: true)]
     public ?string $selectedValue = null;
-
-    public function mount(object $entity, string $property): void
-    {
-        parent::mount($entity, $property);
-
-        if ($this->editMode) {
-            $currentValue = $this->readValue();
-
-            if ($currentValue === null) {
-                $this->selectedValue = null;
-            } elseif ($currentValue instanceof \BackedEnum) {
-                $this->selectedValue = (string) $currentValue->value;
-            } elseif (is_string($currentValue)) {
-                $this->selectedValue = $currentValue;
-            } else {
-                throw new \UnexpectedValueException('Unexpected current value for Enum. String or BackedEnum expected.');
-            }
-        }
-    }
 
     /**
      * Get all possible enum cases for the dropdown.
@@ -78,13 +61,6 @@ class EnumField extends AbstractEditableField
         return $cases;
     }
 
-    #[LiveAction]
-    public function cancelEdit(): void
-    {
-        parent::cancelEdit();
-        $this->selectedValue = null;
-    }
-
     /**
      * @return array<string, mixed>
      */
@@ -97,7 +73,24 @@ class EnumField extends AbstractEditableField
         ];
     }
 
-    // ── Template method ────────────────────────────────────────────────────────
+    // ── Template methods ───────────────────────────────────────────────────────
+
+    /**
+     * @throws \UnexpectedValueException when the current value is neither null, a string nor a \BackedEnum
+     */
+    protected function loadEditState(): void
+    {
+        $current = $this->readValue();
+
+        $this->selectedValue = match (true) {
+            $current === null               => null,
+            $current instanceof \BackedEnum => (string) $current->value,
+            is_string($current)             => $current,
+            default                         => throw new \UnexpectedValueException(
+                'Unexpected current value for Enum. String or BackedEnum expected.'
+            ),
+        };
+    }
 
     /**
      * @throws \RuntimeException when the property has no backing enum class,
@@ -116,6 +109,7 @@ class EnumField extends AbstractEditableField
         if ($this->selectedValue === null) {
             $this->writeValue(null);
         } elseif (is_subclass_of($enumClass, \BackedEnum::class)) {
+            /** @disregard P1013 */
             $this->writeValue($enumClass::from($this->selectedValue));
         } else {
             $matched = false;

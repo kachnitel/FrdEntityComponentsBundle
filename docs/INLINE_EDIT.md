@@ -189,7 +189,7 @@ This is what the default `_display.html.twig` uses internally to dispatch betwee
 Every field component follows the same lifecycle:
 
 1. **Display mode** — renders `value` via `_display.html.twig` with a ✎ trigger button (hidden when `canEdit()` returns false)
-2. **activateEditing()** — clears any stale error/success state, sets `editMode = true`
+2. **activateEditing()** — clears any stale error/success state, sets `editMode = true` and loads the *current* entity value into the input state (`loadEditState()`)
 3. **Edit mode** — renders the appropriate input bound to `currentValue` (or equivalent)
 4. **save()** — guard → write → validate → flush:
    - `canEdit()` checked first (throws if denied)
@@ -197,9 +197,27 @@ Every field component follows the same lifecycle:
    - Symfony Validator runs `validateProperty()`
    - If invalid: `errorMessage` is set, entity is refreshed, no flush
    - If valid: flush, `editMode = false`, `saveSuccess = true`
-5. **cancelEdit()** — refreshes entity from DB, resets input to persisted value, `editMode = false`
+5. **cancelEdit()** — refreshes entity from DB, reloads the input state from it (`loadEditState()`), `editMode = false`
 
 A ✓ indicator is shown briefly in display mode after a successful save (`saveSuccess = true`), then disappears on the next `activateEditing()`.
+
+### Writing your own field
+
+Extend `AbstractEditableField`, add your input LiveProp(s), and implement two methods:
+
+```php
+protected function loadEditState(): void
+{
+    $this->currentValue = $this->readValue();   // persisted value → input state
+}
+
+protected function persistEdit(): void
+{
+    $this->writeValue($this->currentValue);     // input state → entity
+}
+```
+
+`loadEditState()` is called on `activateEditing()` and `cancelEdit()` (after the entity refresh), and on `mount()` when the component is mounted in edit mode. Return `true` from `shouldLoadEditStateOnMount()` if the state should also be loaded in display mode. Don't override `activateEditing()` or `cancelEdit()` just to re-read the value.
 
 </details>
 

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Kachnitel\EntityComponentsBundle\Components\Field;
 
 use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
-use Symfony\UX\LiveComponent\Attribute\LiveAction;
 use Symfony\UX\LiveComponent\Attribute\LiveProp;
 
 /**
@@ -14,10 +13,9 @@ use Symfony\UX\LiveComponent\Attribute\LiveProp;
  * ## Why ?bool instead of bool
  *
  * The hydrateWith/dehydrateWith pattern requires a null sentinel to signal
- * "re-read from entity" (triggered by cancelEdit). A non-nullable bool cannot
- * distinguish null (uninitialized) from false (user unchecked). Using ?bool
- * preserves that distinction while keeping the LiveProp strictly single-typed.
- * Templates should treat null the same as false.
+ * "uninitialized". A non-nullable bool cannot distinguish null (uninitialized)
+ * from false (user unchecked). Using ?bool preserves that distinction while keeping
+ * the LiveProp strictly single-typed. Templates should treat null the same as false.
  *
  * @example
  * ```twig
@@ -29,12 +27,6 @@ final class BoolField extends AbstractEditableField
 {
     #[LiveProp(writable: true, hydrateWith: 'hydrateCurrentValue', dehydrateWith: 'dehydrateCurrentValue')]
     public ?bool $currentValue = null;
-
-    public function mount(object $entity, string $property): void
-    {
-        parent::mount($entity, $property);
-        $this->currentValue = (bool) $this->readValue();
-    }
 
     // ── Hydration ──────────────────────────────────────────────────────────────
 
@@ -48,16 +40,17 @@ final class BoolField extends AbstractEditableField
         return $value;
     }
 
-    // ── LiveActions ────────────────────────────────────────────────────────────
+    // ── Template methods ───────────────────────────────────────────────────────
 
-    #[LiveAction]
-    public function cancelEdit(): void
+    protected function shouldLoadEditStateOnMount(): bool
     {
-        parent::cancelEdit();
-        $this->currentValue = (bool) $this->readValue();
+        return true;
     }
 
-    // ── Template method ────────────────────────────────────────────────────────
+    protected function loadEditState(): void
+    {
+        $this->currentValue = (bool) $this->readValue();
+    }
 
     protected function persistEdit(): void
     {

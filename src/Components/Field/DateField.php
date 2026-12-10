@@ -7,7 +7,6 @@ namespace Kachnitel\EntityComponentsBundle\Components\Field;
 use DateTimeImmutable;
 use DateTimeInterface;
 use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
-use Symfony\UX\LiveComponent\Attribute\LiveAction;
 use Symfony\UX\LiveComponent\Attribute\LiveProp;
 
 /**
@@ -20,6 +19,9 @@ use Symfony\UX\LiveComponent\Attribute\LiveProp;
  * - `time` / `time_immutable` — HTML time input
  *
  * Null values are supported on nullable columns.
+ *
+ * $dateValue is loaded lazily: on mount only when editMode is already true, and
+ * otherwise when the user activates editing.
  *
  * @example
  * ```twig
@@ -42,17 +44,6 @@ class DateField extends AbstractEditableField
     #[LiveProp(writable: true)]
     public ?string $dateValue = null;
 
-    public function mount(object $entity, string $property): void
-    {
-        parent::mount($entity, $property);
-
-        if (!$this->editMode) {
-            return;
-        }
-
-        $this->dateValue = $this->formatValueAsString($this->readValue());
-    }
-
     /**
      * @return array<string, mixed>
      */
@@ -66,14 +57,12 @@ class DateField extends AbstractEditableField
         ];
     }
 
-    #[LiveAction]
-    public function cancelEdit(): void
+    // ── Template methods ───────────────────────────────────────────────────────
+
+    protected function loadEditState(): void
     {
-        parent::cancelEdit();
         $this->dateValue = $this->formatValueAsString($this->readValue());
     }
-
-    // ── Template method ────────────────────────────────────────────────────────
 
     protected function persistEdit(): void
     {

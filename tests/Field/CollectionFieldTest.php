@@ -285,6 +285,7 @@ class CollectionFieldTest extends FieldTestCase
 
         $this->em->clear();
         $reloaded    = $this->em->find(FieldTestOwnerEntity::class, $ownerId);
+        /** @disregard P1006 */
         $reloadedIds = array_map(
             fn(FieldTestTagEntity $t) => $t->getId(),
             $reloaded?->getTags()->toArray() ?? [],
@@ -361,6 +362,7 @@ class CollectionFieldTest extends FieldTestCase
 
         $this->em->clear();
         $reloaded    = $this->em->find(FieldTestOwnerEntity::class, $ownerId);
+        /** @disregard P1006 */
         $reloadedIds = array_map(
             fn(FieldTestTagEntity $t) => $t->getId(),
             $reloaded?->getTags()->toArray() ?? [],
