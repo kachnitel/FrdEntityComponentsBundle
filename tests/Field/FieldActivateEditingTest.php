@@ -280,17 +280,14 @@ class FieldActivateEditingTest extends FieldTestCase
         /** @var Environment $twig */
         $twig = static::getContainer()->get('twig');
 
+        $context = get_object_vars($component);
+        $context['this']       = $component;
+        $context['value']      = $component->readValue();
+        $context['attributes'] = new ComponentAttributes([], $twig->getRuntime(EscaperRuntime::class));
+
         return trim($twig->render(
             '@KachnitelEntityComponents/components/field/StringField.html.twig',
-            [
-                'this'         => $component,
-                'editMode'     => $component->editMode,
-                'formMode'     => $component->formMode,
-                'errorMessage' => $component->errorMessage,
-                'saveSuccess'  => $component->saveSuccess,
-                'value'        => $component->readValue(),
-                'attributes'   => new ComponentAttributes([], $twig->getRuntime(EscaperRuntime::class)),
-            ]
+            $context
         ));
     }
 

@@ -17,13 +17,12 @@
         {% if selected is not empty %}
             <div class="d-flex flex-wrap gap-1 mb-2">
                 {% for item in selected %}
-                    <span class="badge bg-secondary d-flex align-items-center gap-1">
+                    <span class="badge bg-secondary d-inline-flex align-items-center gap-1">
                         {{ item.label }}
-                        <button type="button" class="btn-close btn-close-white"
-                            style="font-size:.6rem"
+                        <button type="button" class="btn btn-link btn-sm p-0 text-white text-decoration-none lh-1"
                             data-action="live#action" data-live-action-param="removeItem"
                             data-live-id-param="{{ item.id }}"
-                            aria-label="Remove {{ item.label }}"></button>
+                            title="Remove" aria-label="Remove {{ item.label }}">✕</button>
                     </span>
                 {% endfor %}
             </div>

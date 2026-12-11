@@ -4,15 +4,19 @@ declare(strict_types=1);
 
 namespace Kachnitel\EntityComponentsBundle\Tests\Field;
 
+use Kachnitel\EntityComponentsBundle\Components\Field\CollectionField;
 use Kachnitel\EntityComponentsBundle\Components\Field\DefaultEditabilityResolver;
 use Kachnitel\EntityComponentsBundle\Components\Field\StringField;
 use Kachnitel\EntityComponentsBundle\DependencyInjection\Compiler\AttachmentManagerPass;
 use Kachnitel\EntityComponentsBundle\KachnitelEntityComponentsBundle;
 use Kachnitel\EntityComponentsBundle\Tests\Field\Fixtures\FieldTestEntity;
+use Kachnitel\EntityComponentsBundle\Tests\Field\Fixtures\FieldTestOwnerEntity;
+use Kachnitel\EntityComponentsBundle\Tests\Field\Fixtures\FieldTestTagEntity;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\UsesClass;
 use Symfony\UX\TwigComponent\ComponentAttributes;
+use Twig\Environment;
 use Twig\Runtime\EscaperRuntime;
 
 /**
@@ -27,8 +31,8 @@ use Twig\Runtime\EscaperRuntime;
  * HTTP stack. This mirrors the approach in DisplayTemplateTest and avoids the
  * WebTestCase / browser-kit overhead while still exercising the real template files.
  *
- * Variables are assembled to match exactly what TwigComponent exposes at render time:
- *   - Public LiveProps as standalone template variables (editMode, errorMessage, saveSuccess)
+ * Variables are assembled to match what TwigComponent exposes at render time:
+ *   - Public component properties as standalone template variables
  *   - The component object as `this`  (for this.canEdit, this.currentValue, this.label)
  *   - `value` from readValue()  (consumed by the _display.html.twig sub-include)
  *   - An empty ComponentAttributes instance  (for {{ attributes }})
@@ -58,24 +62,17 @@ class FieldTemplateRenderTest extends FieldTestCase
      */
     private function renderStringField(StringField $component): string
     {
-        /** @var \Twig\Environment $twig */
+        /** @var Environment $twig */
         $twig = static::getContainer()->get('twig');
+
+        $context = get_object_vars($component);
+        $context['this']       = $component;
+        $context['value']      = $component->readValue();
+        $context['attributes'] = new ComponentAttributes([], $twig->getRuntime(EscaperRuntime::class));
 
         return trim($twig->render(
             '@KachnitelEntityComponents/components/field/StringField.html.twig',
-            [
-                // Component object — accessed as `this.*` in the template
-                'this'         => $component,
-                // LiveProps exposed as standalone template variables
-                'editMode'     => $component->editMode,
-                'errorMessage' => $component->errorMessage,
-                'saveSuccess'  => $component->saveSuccess,
-                'formMode'     => $component->formMode,
-                // Value exposed via #[ExposeInTemplate('value')], consumed by _display.html.twig
-                'value'        => $component->readValue(),
-                // Empty attributes bag required by {{ attributes }} in the template
-                'attributes'   => new ComponentAttributes([], $twig->getRuntime(EscaperRuntime::class))
-            ]
+            $context
         ));
     }
 
@@ -138,5 +135,34 @@ class FieldTemplateRenderTest extends FieldTestCase
         $html = $this->renderStringField($component);
 
         $this->assertStringNotContainsString('inline-edit-saved', $html, 'Success indicator must not appear when saveSuccess is false');
+    }
+
+    public function testCollectionEditModeRendersVisibleRemoveControlPerSelectedItem(): void
+    {
+        $tag   = new FieldTestTagEntity('Alpha');
+        $owner = new FieldTestOwnerEntity('Post');
+        $owner->addTag($tag);
+        $this->em->persist($tag);
+        $this->em->persist($owner);
+        $this->em->flush();
+
+        $component = $this->getFieldComponent(CollectionField::class);
+        $component->editMode = true;
+        $component->mount($owner, 'tags');
+
+        /** @var Environment $twig */
+        $twig = static::getContainer()->get('twig');
+        $context = get_object_vars($component);
+        $context['this']       = $component;
+        $context['value']      = $component->readValue();
+        $context['attributes'] = new ComponentAttributes([], $twig->getRuntime(EscaperRuntime::class));
+
+        $html = $twig->render(
+            '@KachnitelEntityComponents/components/field/CollectionField.html.twig',
+            $context,
+        );
+
+        $this->assertStringContainsString('data-live-action-param="removeItem"', $html);
+        $this->assertMatchesRegularExpression('/removeItem.*?>\s*✕\s*<\/button>/s', $html);
     }
 }
