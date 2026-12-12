@@ -7,6 +7,31 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 <!-- END HEADER -->
 
+## [0.0.6](https://github.com/kachnitel/FrdEntityComponentsBundle/compare/0.0.5...0.0.6) (2026-12-12)
+
+### Features
+
+* Expand default fields searched in association field edit ([b6ac8f](https://github.com/kachnitel/FrdEntityComponentsBundle/commit/b6ac8f540901e5b9a5a0e92f8eb8796d9ffd9e63))
+
+### Bug Fixes
+
+* Ensure visibility of collection field remove item button ([85b5ef](https://github.com/kachnitel/FrdEntityComponentsBundle/commit/85b5ef7a18654ad1243fd4a87d91d3432c4ded73))
+
+##### Collection-field
+
+* Render visible remove control and let search results toggle off ([e37c93](https://github.com/kachnitel/FrdEntityComponentsBundle/commit/e37c93ddf3dac0d6faf5b7a4bb4c681743f5dfce))
+
+##### Tag-manager
+
+* Render visible remove control without relying on btn-close ([5ac384](https://github.com/kachnitel/FrdEntityComponentsBundle/commit/5ac3843a698d1cbc49f5d896bc415ce29de681f0))
+
+##### Tests
+
+* Risky warnings in EnumFieldTest re. JoinTableNormalizer ([108987](https://github.com/kachnitel/FrdEntityComponentsBundle/commit/108987adf36296dfb09573ed94eb88e92f9492d7))
+
+
+---
+
 ## [0.0.5](https://github.com/kachnitel/FrdEntityComponentsBundle/compare/0.0.4...0.0.5) (2026-12-10)
 
 ### Bug Fixes
