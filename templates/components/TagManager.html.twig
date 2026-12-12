@@ -9,13 +9,13 @@
           {% if not this.readOnly %}
             <button
               type="button"
-              class="btn-close ms-1"
-              style="font-size: 0.5rem; filter: {{ bgColor|isLight ? 'none' : 'invert(1)' }};"
+              class="btn btn-link btn-sm p-0 ms-1 lh-1 text-decoration-none"
+              style="color: {{ textColor }}; font-size: 0.75rem;"
               data-action="live#action"
               data-live-tag-id-param="{{ tag.id }}"
               data-live-action-param="removeTag"
-              aria-label="Remove tag"
-            ></button>
+              title="Remove" aria-label="Remove {{ tag.displayName|default(tag.value) }}"
+            >✕</button>
           {% endif %}
         </span>
       {% endblock %}
