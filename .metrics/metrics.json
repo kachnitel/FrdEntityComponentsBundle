@@ -1,8 +1,8 @@
 {
-    "generated_at": "2026-12-12 19:39:34",
+    "generated_at": "2026-12-12 19:46:49",
     "tests": {
-        "count": 443,
-        "assertions": 761,
+        "count": 445,
+        "assertions": 767,
         "status": "failing(risky)"
     },
     "coverage": {

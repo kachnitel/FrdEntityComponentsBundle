@@ -113,6 +113,8 @@ Multi-select with live search for collections:
 <twig:K:Entity:Field:Collection :entity="post" property="tags" />
 ```
 
+Selected items show a ✕ to remove them. Clicking an already-added item in the search results also removes it.
+
 The component resolves adder/remover method names via Symfony's English inflector (`$tags` → `addTag()` / `removeTag()`). The inflector handles irregular plurals; add standard `addX()` / `removeX()` pairs to your entity.
 As with Relationship, search fields can be overridden with `searchFields`.
 

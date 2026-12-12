@@ -76,6 +76,44 @@ class FieldTemplateRenderTest extends FieldTestCase
         ));
     }
 
+    private function renderCollectionField(CollectionField $component): string
+    {
+        /** @var Environment $twig */
+        $twig = static::getContainer()->get('twig');
+
+        return trim($twig->render(
+            '@KachnitelEntityComponents/components/field/CollectionField.html.twig',
+            [
+                'this'         => $component,
+                'editMode'     => $component->editMode,
+                'formMode'     => $component->formMode,
+                'errorMessage' => $component->errorMessage,
+                'saveSuccess'  => $component->saveSuccess,
+                'selectedIds'  => $component->selectedIds,
+                'searchQuery'  => $component->searchQuery,
+                'value'        => $component->readValue(),
+                'attributes'   => new ComponentAttributes([], $twig->getRuntime(EscaperRuntime::class)),
+            ]
+        ));
+    }
+
+    private function collectionInEditMode(string $tagName, string $searchQuery = ''): CollectionField
+    {
+        $tag   = new FieldTestTagEntity($tagName);
+        $owner = new FieldTestOwnerEntity('Post');
+        $owner->addTag($tag);
+        $this->em->persist($tag);
+        $this->em->persist($owner);
+        $this->em->flush();
+
+        $component = $this->getFieldComponent(CollectionField::class);
+        $component->editMode = true;
+        $component->mount($owner, 'tags');
+        $component->searchQuery = $searchQuery;
+
+        return $component;
+    }
+
     // ── Test 1: error state in edit mode ─────────────────────────────────────
 
     /**
@@ -137,32 +175,23 @@ class FieldTemplateRenderTest extends FieldTestCase
         $this->assertStringNotContainsString('inline-edit-saved', $html, 'Success indicator must not appear when saveSuccess is false');
     }
 
-    public function testCollectionEditModeRendersVisibleRemoveControlPerSelectedItem(): void
+    #[Group('field-collection')]
+    public function testCollectionRemoveControlHasVisibleGlyph(): void
     {
-        $tag   = new FieldTestTagEntity('Alpha');
-        $owner = new FieldTestOwnerEntity('Post');
-        $owner->addTag($tag);
-        $this->em->persist($tag);
-        $this->em->persist($owner);
-        $this->em->flush();
-
-        $component = $this->getFieldComponent(CollectionField::class);
-        $component->editMode = true;
-        $component->mount($owner, 'tags');
-
-        /** @var Environment $twig */
-        $twig = static::getContainer()->get('twig');
-        $context = get_object_vars($component);
-        $context['this']       = $component;
-        $context['value']      = $component->readValue();
-        $context['attributes'] = new ComponentAttributes([], $twig->getRuntime(EscaperRuntime::class));
-
-        $html = $twig->render(
-            '@KachnitelEntityComponents/components/field/CollectionField.html.twig',
-            $context,
-        );
+        $html = $this->renderCollectionField($this->collectionInEditMode('Alpha'));
 
         $this->assertStringContainsString('data-live-action-param="removeItem"', $html);
-        $this->assertMatchesRegularExpression('/removeItem.*?>\s*✕\s*<\/button>/s', $html);
+        $this->assertMatchesRegularExpression('/removeItem"[^>]*>\s*✕\s*<\/button>/s', $html);
+        $this->assertStringNotContainsString('btn-close', $html);
+    }
+
+    #[Group('field-collection')]
+    public function testCollectionSearchResultForSelectedItemTogglesRemoval(): void
+    {
+        $html = $this->renderCollectionField($this->collectionInEditMode('Alpha', 'Alpha'));
+
+        $this->assertSame(2, substr_count($html, 'data-live-action-param="removeItem"'));
+        $this->assertStringNotContainsString('addItem', $html);
+        $this->assertStringNotContainsString('disabled', $html);
     }
 }

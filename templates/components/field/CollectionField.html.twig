@@ -51,13 +51,10 @@
                     <li>
                         <button type="button"
                             class="btn btn-link w-100 text-start px-2 py-1{% if alreadySelected %} text-muted{% endif %}"
-                            {% if not alreadySelected %}
-                                data-action="live#action" data-live-action-param="addItem"
-                                data-live-id-param="{{ item.id }}"
-                            {% else %}
-                                disabled
-                            {% endif %}
-                        >{{ item.label }}{% if alreadySelected %} <small class="text-muted">(added)</small>{% endif %}</button>
+                            data-action="live#action"
+                            data-live-action-param="{{ alreadySelected ? 'removeItem' : 'addItem' }}"
+                            data-live-id-param="{{ item.id }}"
+                        >{% if alreadySelected %}✓ {% endif %}{{ item.label }}{% if alreadySelected %} <small>(added, click to remove)</small>{% endif %}</button>
                     </li>
                 {% endfor %}
             </ul>
