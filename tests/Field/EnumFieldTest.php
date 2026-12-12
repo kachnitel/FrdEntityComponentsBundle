@@ -7,6 +7,8 @@ namespace Kachnitel\EntityComponentsBundle\Tests\Field;
 use Kachnitel\EntityComponentsBundle\Components\Field\DefaultEditabilityResolver;
 use Kachnitel\EntityComponentsBundle\Components\Field\EnumField;
 use Kachnitel\EntityComponentsBundle\DependencyInjection\Compiler\AttachmentManagerPass;
+use Kachnitel\EntityComponentsBundle\DependencyInjection\Compiler\JoinTableNormalizerPass;
+use Kachnitel\EntityComponentsBundle\Doctrine\JoinTableNormalizerSubscriber;
 use Kachnitel\EntityComponentsBundle\KachnitelEntityComponentsBundle;
 use Kachnitel\EntityComponentsBundle\Tests\Field\Fixtures\FieldTestEntity;
 use Kachnitel\EntityComponentsBundle\Tests\Field\Fixtures\FieldTestStatus;
@@ -18,6 +20,8 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[UsesClass(DefaultEditabilityResolver::class)]
 #[UsesClass(KachnitelEntityComponentsBundle::class)]
 #[UsesClass(AttachmentManagerPass::class)]
+#[UsesClass(JoinTableNormalizerPass::class)]
+#[UsesClass(JoinTableNormalizerSubscriber::class)]
 #[Group('field')]
 #[Group('field-enum')]
 class EnumFieldTest extends FieldTestCase
