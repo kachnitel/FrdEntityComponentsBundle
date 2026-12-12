@@ -14,6 +14,18 @@ Any property that has a setter is editable by default. No extra configuration ne
 
 ---
 
+### Search columns
+Relationship and Collection fields search the target entity's `name`, `label`, `title`,
+`displayName`, `value` or `code` column automatically (falling back to `id`).
+If the displayed label comes from other columns, list them:
+
+<twig:K:Entity:Field:Relationship :entity="product" property="supplier" :searchFields="['name','vatNumber']" />
+
+Words are AND-ed and matched case-insensitively against any listed column.
+Entries that aren't mapped fields on the target entity are ignored.
+
+---
+
 ## What's Next?
 
 <details>
@@ -83,7 +95,12 @@ For large entity sets where a dropdown would be unwieldy — type to search, sel
 <twig:K:Entity:Field:Relationship :entity="product" property="category" />
 ```
 
-The search field auto-detects `name`, `label`, or `title` on the related entity. Add `__toString()` for the cleanest label.
+The search field auto-detects `name`, `label`, or `title` on the related entity. Add `__toString()` for the cleanest label. To configure search fields manually, pass a `searchFields` array:
+
+```twig
+<twig:K:Entity:Field:Relationship :entity="product" property="supplier"
+    :searchFields="['name', 'vatNumber']" />
+```
 
 </details>
 
@@ -97,6 +114,12 @@ Multi-select with live search for collections:
 ```
 
 The component resolves adder/remover method names via Symfony's English inflector (`$tags` → `addTag()` / `removeTag()`). The inflector handles irregular plurals; add standard `addX()` / `removeX()` pairs to your entity.
+As with Relationship, search fields can be overridden with `searchFields`.
+
+```twig
+<twig:K:Entity:Field:Collection :entity="post" property="tags"
+    :searchFields="['value', 'category']" />
+```
 
 </details>
 

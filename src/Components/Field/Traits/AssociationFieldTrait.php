@@ -11,7 +11,7 @@ use Symfony\UX\LiveComponent\Attribute\LiveProp;
  * Shared logic for association field components (RelationshipField, CollectionField).
  *
  * Composes AssociationSearchTrait to reuse search field auto-detection
- * (priority list: name → label → title → id).
+ * (priority list: name → label → title → displayName → value → code → id).
  *
  * Requires the using class to provide:
  *   - $this->entityManager   (from AbstractEditableField)
@@ -19,6 +19,17 @@ use Symfony\UX\LiveComponent\Attribute\LiveProp;
  *   - $this->property        (LiveProp on AbstractEditableField)
  *   - getTargetEntityClass() (from PropertyInfoTrait)
  *   - getEntity()            (from AbstractEditableField)
+ *
+ * ## Search behaviour
+ *
+ * The query is split on whitespace. Every word must match (AND), and a word matches
+ * when ANY of the searched columns contains it (OR), case-insensitively. So "red shirt"
+ * finds a row whose `name` is "Red" and whose `sku` is "SHIRT-1".
+ *
+ * Which columns are searched:
+ *   - `$searchFields` when set (entries that are not mapped fields on the target entity
+ *     are ignored — they end up in DQL, so they are validated against Doctrine metadata)
+ *   - otherwise auto-detected, see {@see AssociationSearchTrait}
  */
 trait AssociationFieldTrait
 {
@@ -30,6 +41,21 @@ trait AssociationFieldTrait
      */
     #[LiveProp(writable: true)]
     public string $searchQuery = '';
+
+    /**
+     * Mapped columns of the TARGET entity to search. Empty = auto-detect.
+     *
+     * Deliberately not writable: the client must not be able to choose columns.
+     *
+     * ```twig
+     * <twig:K:Entity:Field:Relationship :entity="product" property="supplier"
+     *     :searchFields="['name', 'vatNumber']" />
+     * ```
+     *
+     * @var list<string>
+     */
+    #[LiveProp]
+    public array $searchFields = [];
 
     // ── Target metadata ────────────────────────────────────────────────────────
 
@@ -55,7 +81,7 @@ trait AssociationFieldTrait
     // ── Search ─────────────────────────────────────────────────────────────────
 
     /**
-     * Run a live search against the target entity using auto-detected string fields.
+     * Run a live search against the target entity.
      * Returns an empty array when the query is blank (no DB call).
      *
      * Results are capped at 20 and include {id, label} pairs for template rendering.
@@ -64,7 +90,9 @@ trait AssociationFieldTrait
      */
     public function getSearchResults(): array
     {
-        if (trim($this->searchQuery) === '') {
+        $tokens = preg_split('/\s+/', trim($this->searchQuery), -1, PREG_SPLIT_NO_EMPTY);
+
+        if ($tokens === false || $tokens === []) {
             return [];
         }
 
@@ -72,35 +100,64 @@ trait AssociationFieldTrait
         $targetMetadata = $this->getTargetMetadata();
         $targetName     = (new \ReflectionClass($targetClass))->getShortName();
 
-        $searchFields = $this->resolveSearchFields($targetMetadata, $targetName, null);
+        $searchFields = $this->resolveSearchFields(
+            $targetMetadata,
+            $targetName,
+            $this->searchFields !== [] ? $this->searchFields : null,
+        );
 
-        $qb  = $this->entityManager->getRepository($targetClass)->createQueryBuilder('e');
-        $orX = $qb->expr()->orX();
+        $qb = $this->entityManager->getRepository($targetClass)->createQueryBuilder('e');
 
-        foreach ($searchFields as $i => $field) {
-            $param = 's_' . $i;
-            if ($field === 'id') {
-                if (is_numeric($this->searchQuery)) {
-                    $orX->add($qb->expr()->eq('e.id', ':' . $param));
-                    $qb->setParameter($param, (int) $this->searchQuery);
-                }
-            } else {
-                $orX->add($qb->expr()->like('e.' . $field, ':' . $param));
-                $qb->setParameter($param, '%' . $this->searchQuery . '%');
+        foreach ($tokens as $t => $token) {
+            $orX = $this->buildTokenCondition($qb, $searchFields, $token, $t);
+
+            if ($orX->count() === 0) {
+                // This word cannot match any searched column (e.g. text against an id-only search).
+                return [];
             }
-        }
 
-        if ($orX->count() === 0) {
-            return [];
+            $qb->andWhere($orX);
         }
 
         /** @var object[] $results */
-        $results = $qb->where($orX)->setMaxResults(20)->getQuery()->getResult();
+        $results = $qb->setMaxResults(20)->getQuery()->getResult();
 
         return array_map(fn(object $item): array => [
             'id'    => method_exists($item, 'getId') ? $item->getId() : 0,
             'label' => $this->resolveLabel($item),
         ], $results);
+    }
+
+    /**
+     * OR of "column contains token" over all searched columns for a single word.
+     *
+     * @param list<string> $searchFields
+     */
+    private function buildTokenCondition(
+        \Doctrine\ORM\QueryBuilder $qb,
+        array $searchFields,
+        string $token,
+        int $tokenIndex,
+    ): \Doctrine\ORM\Query\Expr\Orx {
+        $orX = $qb->expr()->orX();
+
+        foreach ($searchFields as $i => $field) {
+            $param = "s_{$tokenIndex}_{$i}";
+
+            if ($field === 'id') {
+                if (ctype_digit($token)) {
+                    $orX->add($qb->expr()->eq('e.id', ':' . $param));
+                    $qb->setParameter($param, (int) $token);
+                }
+
+                continue;
+            }
+
+            $orX->add($qb->expr()->like('LOWER(e.' . $field . ')', ':' . $param));
+            $qb->setParameter($param, '%' . mb_strtolower($token) . '%');
+        }
+
+        return $orX;
     }
 
     // ── Label resolution ───────────────────────────────────────────────────────

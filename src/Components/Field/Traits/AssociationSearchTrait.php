@@ -15,10 +15,17 @@ use Doctrine\ORM\Mapping\ClassMetadata;
  * ## Field priority
  *
  * Search fields are chosen in this order from the target entity's mapped fields:
- *   name → label → title → id
+ *   name → label → title → displayName → value → code → id
  *
- * The first fields that exist in the entity's metadata are used. If none of
- * name/label/title exist, the search falls back to id-only (numeric queries only).
+ * Every field from the list that exists in the entity's metadata is searched
+ * (OR-ed together). If none exist, the search falls back to id-only
+ * (numeric queries only).
+ *
+ * ## Explicit override
+ *
+ * Callers can pass their own column list (see AssociationFieldTrait::$searchFields).
+ * Override entries that are not mapped fields on the target entity are dropped, since
+ * the names end up in DQL. If nothing valid remains, auto-detection is used.
  *
  * ## Display field priority
  *
@@ -36,11 +43,11 @@ trait AssociationSearchTrait
     protected const DISPLAY_FIELD_PRIORITY = ['name', 'label', 'title'];
 
     /**
-     * Property names tried in order when auto-detecting search fields.
+     * Property names tried when auto-detecting search fields.
      *
      * @var list<string>
      */
-    private const SEARCH_FIELD_PRIORITY = ['name', 'label', 'title', 'id'];
+    private const SEARCH_FIELD_PRIORITY = ['name', 'label', 'title', 'displayName', 'value', 'code', 'id'];
 
     /**
      * Resolve which fields to search against for the given target entity metadata.
@@ -61,7 +68,14 @@ trait AssociationSearchTrait
     protected function resolveSearchFields(ClassMetadata $metadata, string $entityName, ?array $override): array
     {
         if ($override !== null && $override !== []) {
-            return $override;
+            $valid = array_values(array_filter(
+                $override,
+                static fn(string $field): bool => $field === 'id' || $metadata->hasField($field),
+            ));
+
+            if ($valid !== []) {
+                return $valid;
+            }
         }
 
         return $this->getAutoDetectedSearchFields($metadata);
