@@ -7,7 +7,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 <!-- END HEADER -->
 
-## [0.0.8](https://github.com/kachnitel/FrdEntityComponentsBundle/compare/0.0.7...0.0.8) (2027-01-01)
+## [0.1.0](https://github.com/kachnitel/FrdEntityComponentsBundle/compare/0.0.8...0.1.0) (2027-01-01)
+
+### Bug Fixes
+
+
+##### Ci
+
+* Lower requirements and add PHP 8.5/8.6 to the matrix ([e2df34](https://github.com/kachnitel/FrdEntityComponentsBundle/commit/e2df34d1ae47fae1843a6e12baf5af7a2e6c6b17))
+
+
+---
+
+## [0.0.8](https://github.com/kachnitel/FrdEntityComponentsBundle/compare/0.0.7...0.0.8) (2026-12-31)
 
 ### Features
 
