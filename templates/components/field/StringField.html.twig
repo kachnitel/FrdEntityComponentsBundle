@@ -14,6 +14,8 @@
             type="text"
             class="form-control form-control-sm{% if errorMessage %} is-invalid{% endif %}"
             data-model="currentValue"
+            data-action="keydown.enter->live#action:prevent"
+            data-live-action-param="save"
             value="{{ this.currentValue }}"
             aria-label="{{ this.label }}"
             autofocus
