@@ -14,14 +14,15 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\PropertyAccess\PropertyAccessorInterface;
 use Symfony\Component\PropertyInfo\PropertyInfoExtractorInterface;
+use Symfony\Component\PropertyInfo\Type;
 use Symfony\Component\TypeInfo\Type\ObjectType;
 
 /**
  * Covers the SelectRelationship::getCurrentDisplayValue() enum path, which is
  * the only method not covered by the existing SelectRelationshipTest.
  *
- * Uses only the Symfony 7.1+ getType() API (ObjectType) — the Symfony 6.4
- * getTypes() fallback path is already covered in SelectRelationshipTest.
+ * PropertyInfoExtractorInterface only declares getType() from Symfony 8, so the
+ * mock stubs whichever method the installed interface provides.
  */
 #[CoversClass(SelectRelationship::class)]
 #[UsesMethod(SelectRelationshipOptions::class, '__construct')]
@@ -35,7 +36,15 @@ class SelectRelationshipEnumDisplayTest extends TestCase
      */
     private function mockPropertyInfoForClass(MockObject $mock, string $className): void
     {
-        $mock->method('getType')->willReturn(new ObjectType($className));
+        if (method_exists($mock, 'getType')) {
+            $mock->method('getType')->willReturn(new ObjectType($className));
+
+            return;
+        }
+
+        $mock->method('getTypes')->willReturn([
+            new Type(Type::BUILTIN_TYPE_OBJECT, false, $className),
+        ]);
     }
 
     public function testGetCurrentDisplayValueReturnsEnumCaseName(): void

@@ -25,4 +25,6 @@ parameters:
 
     # Deprecated Symfony PropertyInfo Type class used for 6.4 backwards compatibility
     - identifier: class.notFound
-      path: tests/Components/SelectRelationshipTest.php
+      paths:
+        - tests/Components/SelectRelationshipTest.php
+        - tests/Components/SelectRelationshipEnumDisplayTest.php
